@@ -16,8 +16,8 @@ const PAGE_TITLES: Record<LegalPageId, string> = {
 };
 
 export function LegalPage({ page, onBack, onNavigateLegal }: LegalPageProps) {
-  const email = SITE_CONFIG.contactEmailPlaceholder;
-  const country = SITE_CONFIG.countryPlaceholder;
+  const email = SITE_CONFIG.contactEmail;
+  const country = SITE_CONFIG.country;
 
   return (
     <article className="legal-page">

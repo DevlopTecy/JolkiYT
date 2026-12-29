@@ -11,8 +11,8 @@ export const SITE_CONFIG = {
   themeStorageKey: 'jolkiyt-theme',
   counterApiBase: 'https://abacus.jasoncameron.dev',
   counterNamespace: 'devloptecy-jolkiyt',
-  contactEmailPlaceholder: '[YOUR_CONTACT_EMAIL]',
-  countryPlaceholder: '[YOUR_COUNTRY]',
+  contactEmail: 'Toyakimi1@gmail.com',
+  country: 'India',
   legalUpdatedDate: 'December 29, 2026',
 } as const;
 
