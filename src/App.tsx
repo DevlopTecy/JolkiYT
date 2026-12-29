@@ -7,6 +7,7 @@ import { PostCard } from './components/PostCard';
 import { PostDetailModal } from './components/PostDetailModal';
 import { YouTubeIcon } from './components/YouTubeIcon';
 import { fetchPublicPosts } from './lib/github';
+import { DownloadCountsProvider } from './lib/DownloadCountsContext';
 import { filterPosts } from './lib/posts';
 import { applyTheme, getInitialTheme } from './lib/theme';
 import type { PostsDocument, RouteState, ThemeMode } from './types';
@@ -75,7 +76,8 @@ export function App() {
   }, [route, allPosts]);
 
   return (
-    <div className="app-shell">
+    <DownloadCountsProvider posts={allPosts}>
+      <div className="app-shell">
       <Header
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -186,6 +188,7 @@ export function App() {
           </div>
         </div>
       </footer>
-    </div>
+      </div>
+    </DownloadCountsProvider>
   );
 }

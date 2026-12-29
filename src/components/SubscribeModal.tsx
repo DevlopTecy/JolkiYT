@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, Download, ExternalLink, X } from 'lucide-react';
 import { SITE_CONFIG } from '../config';
+import { formatDownloadCount } from '../lib/counters';
+import { useDownloadCounts } from '../lib/DownloadCountsContext';
 import {
   downloadPostFile,
   formatBytes,
@@ -12,15 +14,17 @@ import type { PostFile } from '../types';
 import { YouTubeIcon } from './YouTubeIcon';
 
 interface SubscribeModalProps {
+  postId: string;
   file: PostFile;
   onClose: () => void;
 }
 
-export function SubscribeModal({ file, onClose }: SubscribeModalProps) {
+export function SubscribeModal({ postId, file, onClose }: SubscribeModalProps) {
   const [downloading, setDownloading] = useState(false);
   const [progress, setProgress] = useState<number | null>(null);
   const [completed, setCompleted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const { getCount, recordDownload } = useDownloadCounts();
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -35,12 +39,19 @@ export function SubscribeModal({ file, onClose }: SubscribeModalProps) {
 
   const directUrl = getFileDownloadUrl(file);
   const ext = getFileExtensionLabel(file.name, file.source);
-  const sizeLabel = file.size !== null ? `${ext} · ${formatBytes(file.size)}` : ext;
+  const count = getCount(postId, file.id);
+  const metaParts = [ext];
+  if (file.size !== null) metaParts.push(formatBytes(file.size));
+  if (count !== null) {
+    metaParts.push(`${formatDownloadCount(count)} download${count === 1 ? '' : 's'}`);
+  }
+  const metaLabel = metaParts.join(' · ');
 
   async function handleDownload() {
     setErrorMsg(null);
     setDownloading(true);
     setProgress(0);
+    void recordDownload(postId, file.id);
     try {
       await downloadPostFile(file, (pct) => {
         setProgress(pct);
@@ -84,7 +95,7 @@ export function SubscribeModal({ file, onClose }: SubscribeModalProps) {
           <p className="subscribe-subtitle" title={file.name}>
             {file.name}
           </p>
-          <span className="subscribe-meta tabular">{sizeLabel}</span>
+          <span className="subscribe-meta tabular">{metaLabel}</span>
         </div>
 
         <div className="subscribe-actions">
@@ -104,7 +115,10 @@ export function SubscribeModal({ file, onClose }: SubscribeModalProps) {
               target="_blank"
               rel="noopener noreferrer"
               className="btn-download-gray"
-              onClick={() => setCompleted(true)}
+              onClick={() => {
+                setCompleted(true);
+                void recordDownload(postId, file.id);
+              }}
             >
               {completed ? <Check size={16} aria-hidden="true" /> : <ExternalLink size={16} aria-hidden="true" />}
               <span>{completed ? 'Link opened' : 'Download file'}</span>

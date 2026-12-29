@@ -162,7 +162,7 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
                   {post.files.length} file{post.files.length === 1 ? '' : 's'}
                 </span>
               </div>
-              <FileList files={post.files} />
+              <FileList postId={post.id} files={post.files} />
             </div>
           )}
         </div>

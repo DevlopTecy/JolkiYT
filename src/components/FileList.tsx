@@ -9,6 +9,8 @@ import {
   FileText,
   Link2,
 } from 'lucide-react';
+import { formatDownloadCount } from '../lib/counters';
+import { useDownloadCounts } from '../lib/DownloadCountsContext';
 import {
   formatBytes,
   getFileDownloadUrl,
@@ -18,6 +20,7 @@ import type { PostFile } from '../types';
 import { SubscribeModal } from './SubscribeModal';
 
 interface FileListProps {
+  postId: string;
   files: PostFile[];
   maxVisible?: number;
   onShowAll?: () => void;
@@ -41,8 +44,9 @@ function FileTypeIcon({ file }: { file: PostFile }) {
   return <File size={15} aria-hidden="true" />;
 }
 
-export function FileList({ files, maxVisible, onShowAll }: FileListProps) {
+export function FileList({ postId, files, maxVisible, onShowAll }: FileListProps) {
   const [selectedFile, setSelectedFile] = useState<PostFile | null>(null);
+  const { getCount } = useDownloadCounts();
 
   if (files.length === 0) return null;
 
@@ -57,6 +61,8 @@ export function FileList({ files, maxVisible, onShowAll }: FileListProps) {
           const ext = getFileExtensionLabel(file.name, file.source);
           const isExternal = file.source === 'external';
           const canOpen = !isExternal || Boolean(directUrl);
+          const actionLabel = isExternal ? 'Open' : 'Download';
+          const count = getCount(postId, file.id);
 
           return (
             <div key={file.id} className="file-row">
@@ -84,14 +90,25 @@ export function FileList({ files, maxVisible, onShowAll }: FileListProps) {
                   type="button"
                   className="file-download-btn"
                   onClick={() => setSelectedFile(file)}
-                  aria-label={`${isExternal ? 'Open' : 'Download'} ${file.name}`}
+                  aria-label={
+                    count !== null
+                      ? `${actionLabel} ${file.name}, ${count} download${count === 1 ? '' : 's'}`
+                      : `${actionLabel} ${file.name}`
+                  }
                 >
-                  {isExternal ? (
-                    <ExternalLink size={13} aria-hidden="true" />
-                  ) : (
-                    <Download size={13} aria-hidden="true" />
+                  <span className="file-download-label">
+                    {isExternal ? (
+                      <ExternalLink size={13} aria-hidden="true" />
+                    ) : (
+                      <Download size={13} aria-hidden="true" />
+                    )}
+                    <span>{actionLabel}</span>
+                  </span>
+                  {count !== null && (
+                    <span className="file-download-count tabular" title={`${count} download${count === 1 ? '' : 's'}`}>
+                      {formatDownloadCount(count)}
+                    </span>
                   )}
-                  <span>{isExternal ? 'Open' : 'Download'}</span>
                 </button>
               )}
             </div>
@@ -107,6 +124,7 @@ export function FileList({ files, maxVisible, onShowAll }: FileListProps) {
 
       {selectedFile && (
         <SubscribeModal
+          postId={postId}
           file={selectedFile}
           onClose={() => setSelectedFile(null)}
         />

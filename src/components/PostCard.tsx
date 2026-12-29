@@ -83,6 +83,7 @@ export function PostCard({ post, onOpenDetail }: PostCardProps) {
               </span>
             </div>
             <FileList
+              postId={post.id}
               files={post.files}
               maxVisible={3}
               onShowAll={() => onOpenDetail(post.id)}

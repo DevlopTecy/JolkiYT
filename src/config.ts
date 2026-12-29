@@ -8,6 +8,8 @@ export const SITE_CONFIG = {
   postsPath: 'data/posts.json',
   filesDir: 'files',
   themeStorageKey: 'jolkiyt-theme',
+  counterApiBase: 'https://abacus.jasoncameron.dev',
+  counterNamespace: 'devloptecy-jolkiyt',
 } as const;
 
 export const GITHUB_RAW_BASE = `https://raw.githubusercontent.com/${SITE_CONFIG.repoOwner}/${SITE_CONFIG.repoName}/${SITE_CONFIG.branch}`;
