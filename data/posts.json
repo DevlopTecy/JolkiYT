@@ -1,5 +1,25 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-29T00:00:00.000Z",
-  "posts": []
+  "updatedAt": "2026-12-29T13:53:30.330Z",
+  "posts": [
+    {
+      "id": "how-to-build-games-using-free-antigravity",
+      "title": "How to Build Games Using FREE ANTIGRAVITY",
+      "youtubeUrl": "https://www.youtube.com/watch?v=hHhVxCBFOHk",
+      "youtubeId": "hHhVxCBFOHk",
+      "description": "Realistic Game Builder skill (SKILL.md) featured in the video.",
+      "pinned": false,
+      "createdAt": "2026-12-29T13:53:30.330Z",
+      "files": [
+        {
+          "id": "rgb-skill-md",
+          "name": "realistic-game-builder-SKILL.md",
+          "size": 12317,
+          "mime": "text/markdown",
+          "source": "github",
+          "path": "files/how-to-build-games-using-free-antigravity/SKILL.md"
+        }
+      ]
+    }
+  ]
 }
