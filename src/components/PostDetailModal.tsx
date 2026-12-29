@@ -1,10 +1,11 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { Check, Copy, ExternalLink, Pin, Play, X } from 'lucide-react';
+import { Check, Copy, Pin, Play, X } from 'lucide-react';
 import { isSafeHttpUrl } from '../lib/files';
 import { formatPostDate } from '../lib/posts';
 import { getYouTubeEmbedUrl, getYouTubeThumbnailUrl } from '../lib/youtube';
 import type { VideoPost } from '../types';
 import { FileList } from './FileList';
+import { YouTubeIcon } from './YouTubeIcon';
 
 interface PostDetailModalProps {
   post: VideoPost;
@@ -126,11 +127,6 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
                   Pinned
                 </span>
               )}
-              {post.tags.map((tag) => (
-                <span key={tag} className="chip chip-static">
-                  {tag}
-                </span>
-              ))}
             </div>
 
             <div className="modal-actions">
@@ -148,7 +144,7 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
                 rel="noopener noreferrer"
                 className="btn btn-secondary btn-sm"
               >
-                <ExternalLink size={14} />
+                <YouTubeIcon size={16} variant="color" />
                 <span>YouTube</span>
               </a>
             </div>

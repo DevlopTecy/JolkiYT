@@ -1,35 +1,19 @@
 # JolkiYT
 
-A lightweight static website for sharing YouTube videos alongside downloadable companion files, powered directly by GitHub with no backend server or user accounts.
+A lightweight static website for sharing YouTube videos alongside downloadable companion files, using GitHub as the data and file store with no backend or login UI.
 
 - **Channel:** [youtube.com/@JolkiYT/videos](https://www.youtube.com/@JolkiYT/videos)
 - **Repository:** [github.com/DevlopTecy/JolkiYT](https://github.com/DevlopTecy/JolkiYT)
-- **Live site:** `https://devloptecy.github.io/JolkiYT/` (once GitHub Pages is enabled)
+- **Live site:** [devloptecy.github.io/JolkiYT](https://devloptecy.github.io/JolkiYT/)
 
 ## How it works
 
-- Visitors read posts from `data/posts.json` via `raw.githubusercontent.com` and download attached files stored under `files/` (or external links).
-- Only you can post, edit, pin, or delete entries using the **Owner** panel (`#/admin`) unlocked with your own fine-grained GitHub personal access token. The token is stored only in your browser and is never committed to the repository.
-- GitHub Actions builds and deploys the site to GitHub Pages when site code changes, ignoring commits under `data/**` and `files/**` so new posts appear without rebuilding the app.
+- Visitors load posts from `data/posts.json` via `raw.githubusercontent.com` and download companion files from `files/` (or external links).
+- GitHub Actions deploys site updates to GitHub Pages when app code changes, ignoring commits under `data/**` and `files/**` so new posts go live without rebuilding the site.
 
-## First-time setup
+## Adding or updating posts
 
-### 1. Enable GitHub Pages
-1. Open **Settings → Pages** in `DevlopTecy/JolkiYT`.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Push to `main` (or trigger the **Deploy GitHub Pages** workflow manually).
-
-### 2. Create a fine-grained GitHub token (for posting)
-1. Go to GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
-2. Set **Repository access** to **Only select repositories → `DevlopTecy/JolkiYT`**.
-3. Under **Permissions → Repository permissions**, set **Contents** to **Read and write**.
-4. Copy the generated token, open your site's **Owner** icon (`#/admin`), paste it, and click **Unlock**.
-
-## File limits
-
-- Uploaded files are capped at **50 MB** per file in the Owner panel (with a heads-up above 25 MB that uploads take a moment).
-- External URLs can also be attached for larger files or mirrors.
-- The Owner panel shows total uploaded repository storage so you can keep the repo lean.
+Posts live in `data/posts.json` and downloadable files (under 50 MB each) live under `files/<post-id>/`. Send your YouTube link, optional notes, and files directly to update them and push to `main`.
 
 ## Local development
 

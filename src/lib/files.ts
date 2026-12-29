@@ -1,4 +1,4 @@
-import { GITHUB_RAW_BASE, SITE_CONFIG } from '../config';
+import { GITHUB_RAW_BASE } from '../config';
 import type { PostFile } from '../types';
 
 export function formatBytes(bytes: number | null | undefined): string {
@@ -20,61 +20,6 @@ export function isSafeHttpUrl(raw: string): boolean {
   } catch {
     return false;
   }
-}
-
-export function sanitizeFilename(rawName: string): string {
-  const base = rawName.split(/[/\\]/).pop() ?? 'file';
-  const cleaned = base
-    .replace(/[\u0000-\u001F\u007F]/g, '')
-    .replace(/\.\.+/g, '.')
-    .replace(/[^A-Za-z0-9._-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-
-  if (!cleaned || cleaned === '.') {
-    return 'file';
-  }
-  return cleaned.slice(0, 120);
-}
-
-export function deduplicateFilename(desired: string, existingNames: Iterable<string>): string {
-  const taken = new Set(Array.from(existingNames, (n) => n.toLowerCase()));
-  const safe = sanitizeFilename(desired);
-  if (!taken.has(safe.toLowerCase())) return safe;
-
-  const dotIndex = safe.lastIndexOf('.');
-  const stem = dotIndex > 0 ? safe.slice(0, dotIndex) : safe;
-  const ext = dotIndex > 0 ? safe.slice(dotIndex) : '';
-
-  let counter = 2;
-  while (taken.has(`${stem}-${counter}${ext}`.toLowerCase())) {
-    counter += 1;
-  }
-  return `${stem}-${counter}${ext}`;
-}
-
-export interface FileValidationResult {
-  ok: boolean;
-  error?: string;
-  warning?: string;
-}
-
-export function validateUploadFile(file: { name: string; size: number }): FileValidationResult {
-  if (!file.name.trim()) {
-    return { ok: false, error: 'File name is empty.' };
-  }
-  if (file.size > SITE_CONFIG.maxFileSizeBytes) {
-    return {
-      ok: false,
-      error: `${file.name} is ${formatBytes(file.size)}. Maximum allowed size is 50 MB — use an external link instead.`,
-    };
-  }
-  if (file.size > SITE_CONFIG.warnFileSizeBytes) {
-    return {
-      ok: true,
-      warning: `${file.name} (${formatBytes(file.size)}) is large and may take a moment to upload to GitHub.`,
-    };
-  }
-  return { ok: true };
 }
 
 export function getFileExtensionLabel(name: string, source: PostFile['source']): string {
@@ -102,65 +47,6 @@ export function getFileDownloadUrl(file: PostFile): string {
   }
   if (!file.path) return '';
   return `${GITHUB_RAW_BASE}/${encodeRepoPath(file.path)}`;
-}
-
-/**
- * Encodes an ArrayBuffer or File to base64 without blowing the JS call stack.
- */
-export async function fileToBase64(file: Blob): Promise<string> {
-  if (file.size === 0) return '';
-
-  if (typeof FileReader !== 'undefined') {
-    return new Promise<string>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(new Error('Could not read file contents.'));
-      reader.onload = () => {
-        const result = typeof reader.result === 'string' ? reader.result : '';
-        const commaIndex = result.indexOf(',');
-        resolve(commaIndex >= 0 ? result.slice(commaIndex + 1) : result);
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  const buffer = await file.arrayBuffer();
-  const bytes = new Uint8Array(buffer);
-  const chunkSize = 0x8000;
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    const slice = bytes.subarray(i, i + chunkSize);
-    let chunk = '';
-    for (let j = 0; j < slice.length; j += 1) {
-      chunk += String.fromCharCode(slice[j]);
-    }
-    binary += chunk;
-  }
-  return btoa(binary);
-}
-
-export function utf8ToBase64(text: string): string {
-  const bytes = new TextEncoder().encode(text);
-  let binary = '';
-  const chunkSize = 0x8000;
-  for (let i = 0; i < bytes.length; i += chunkSize) {
-    const slice = bytes.subarray(i, i + chunkSize);
-    let chunk = '';
-    for (let j = 0; j < slice.length; j += 1) {
-      chunk += String.fromCharCode(slice[j]);
-    }
-    binary += chunk;
-  }
-  return btoa(binary);
-}
-
-export function base64ToUtf8(base64: string): string {
-  const clean = base64.replace(/\s+/g, '');
-  const binary = atob(clean);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return new TextDecoder().decode(bytes);
 }
 
 function triggerAnchorDownload(href: string, filename: string, newTab = false): void {

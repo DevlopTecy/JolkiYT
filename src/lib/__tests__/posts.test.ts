@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  collectTags,
-  computeRepoFilesBytes,
-  filterPosts,
-  normalizePostsDocument,
-  parseTagsInput,
-  sortPosts,
-} from '../posts';
+import { filterPosts, normalizePostsDocument, sortPosts } from '../posts';
 import type { VideoPost } from '../../types';
 
 const SAMPLE_POSTS: VideoPost[] = [
@@ -16,7 +9,6 @@ const SAMPLE_POSTS: VideoPost[] = [
     youtubeUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
     youtubeId: 'dQw4w9WgXcQ',
     description: 'Clean optimization script pack',
-    tags: ['Windows', 'Tools'],
     pinned: false,
     createdAt: '2026-12-20T10:00:00.000Z',
     files: [
@@ -29,7 +21,6 @@ const SAMPLE_POSTS: VideoPost[] = [
     youtubeUrl: 'https://www.youtube.com/watch?v=AbCdEf12345',
     youtubeId: 'AbCdEf12345',
     description: 'My editing presets for DaVinci',
-    tags: ['Editing', 'Tools'],
     pinned: true,
     createdAt: '2026-12-01T10:00:00.000Z',
     files: [
@@ -70,15 +61,9 @@ describe('posts helpers', () => {
     expect(sorted.map((p) => p.id)).toEqual(['p2', 'p1']);
   });
 
-  it('filters by query (including filenames) and tag', () => {
-    expect(filterPosts(SAMPLE_POSTS, 'cube', null).map((p) => p.id)).toEqual(['p2']);
-    expect(filterPosts(SAMPLE_POSTS, '', 'Windows').map((p) => p.id)).toEqual(['p1']);
-    expect(filterPosts(SAMPLE_POSTS, 'missing', null)).toEqual([]);
-  });
-
-  it('collects tags by frequency and counts only GitHub-stored file bytes', () => {
-    expect(collectTags(SAMPLE_POSTS)[0]).toBe('Tools');
-    expect(computeRepoFilesBytes(SAMPLE_POSTS)).toBe(5120);
-    expect(parseTagsInput(' Presets, tools, Presets, ,  ')).toEqual(['Presets', 'tools']);
+  it('filters by query including file names', () => {
+    expect(filterPosts(SAMPLE_POSTS, 'cube').map((p) => p.id)).toEqual(['p2']);
+    expect(filterPosts(SAMPLE_POSTS, 'windows').map((p) => p.id)).toEqual(['p1']);
+    expect(filterPosts(SAMPLE_POSTS, 'missing')).toEqual([]);
   });
 });

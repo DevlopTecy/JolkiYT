@@ -59,16 +59,6 @@ function normalizePost(raw: unknown): VideoPost | null {
       : getCanonicalYouTubeUrl(youtubeId);
 
   const description = typeof item.description === 'string' ? item.description : '';
-  const tags = Array.isArray(item.tags)
-    ? Array.from(
-        new Set(
-          item.tags
-            .filter((t): t is string => typeof t === 'string')
-            .map((t) => t.trim())
-            .filter(Boolean),
-        ),
-      )
-    : [];
   const pinned = Boolean(item.pinned);
   const createdAt =
     typeof item.createdAt === 'string' && !Number.isNaN(Date.parse(item.createdAt))
@@ -88,7 +78,6 @@ function normalizePost(raw: unknown): VideoPost | null {
     youtubeUrl,
     youtubeId,
     description,
-    tags,
     pinned,
     createdAt,
     updatedAt,
@@ -122,64 +111,17 @@ export function sortPosts(posts: readonly VideoPost[]): VideoPost[] {
   });
 }
 
-export function collectTags(posts: readonly VideoPost[]): string[] {
-  const counts = new Map<string, number>();
-  for (const post of posts) {
-    for (const tag of post.tags) {
-      counts.set(tag, (counts.get(tag) ?? 0) + 1);
-    }
-  }
-  return Array.from(counts.entries())
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .map(([tag]) => tag);
-}
-
-export function filterPosts(posts: readonly VideoPost[], query: string, activeTag: string | null): VideoPost[] {
+export function filterPosts(posts: readonly VideoPost[], query: string): VideoPost[] {
   const needle = query.trim().toLowerCase();
-  return sortPosts(posts).filter((post) => {
-    if (activeTag && !post.tags.some((t) => t.toLowerCase() === activeTag.toLowerCase())) {
-      return false;
-    }
-    if (!needle) return true;
-    const haystack = [
-      post.title,
-      post.description,
-      ...post.tags,
-      ...post.files.map((f) => f.name),
-    ]
+  const sorted = sortPosts(posts);
+  if (!needle) return sorted;
+
+  return sorted.filter((post) => {
+    const haystack = [post.title, post.description, ...post.files.map((f) => f.name)]
       .join(' ')
       .toLowerCase();
     return haystack.includes(needle);
   });
-}
-
-export function computeRepoFilesBytes(posts: readonly VideoPost[]): number {
-  let total = 0;
-  for (const post of posts) {
-    for (const file of post.files) {
-      if (file.source === 'github' && file.size) {
-        total += file.size;
-      }
-    }
-  }
-  return total;
-}
-
-export function generatePostId(title: string): string {
-  const slug = title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 36);
-  const stamp = Date.now().toString(36);
-  return `${slug || 'video'}-${stamp}`;
-}
-
-export function generateFileId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return crypto.randomUUID().slice(0, 12);
-  }
-  return `f-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
 export function formatPostDate(isoDate: string): string {
@@ -190,16 +132,4 @@ export function formatPostDate(isoDate: string): string {
     day: 'numeric',
     year: 'numeric',
   }).format(new Date(timestamp));
-}
-
-export function parseTagsInput(raw: string): string[] {
-  return Array.from(
-    new Set(
-      raw
-        .split(',')
-        .map((part) => part.trim())
-        .filter(Boolean)
-        .slice(0, 8),
-    ),
-  );
 }

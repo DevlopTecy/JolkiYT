@@ -64,28 +64,3 @@ export function getYouTubeEmbedUrl(videoId: string, autoplay = true): string {
   }
   return `https://www.youtube-nocookie.com/embed/${videoId}?${params.toString()}`;
 }
-
-/**
- * Fetches a YouTube video title via noembed.com (CORS-enabled oEmbed aggregator).
- * Returns null if the service is unreachable or returns no title.
- */
-export async function fetchYouTubeTitle(videoId: string, fetchImpl: typeof fetch = fetch): Promise<string | null> {
-  if (!isValidYouTubeId(videoId)) return null;
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 8000);
-  try {
-    const targetUrl = getCanonicalYouTubeUrl(videoId);
-    const endpoint = `https://noembed.com/embed?url=${encodeURIComponent(targetUrl)}`;
-    const response = await fetchImpl(endpoint, { signal: controller.signal });
-    if (!response.ok) return null;
-    const data = (await response.json()) as { title?: unknown; error?: unknown };
-    if (typeof data.title === 'string' && data.title.trim().length > 0 && !data.error) {
-      return data.title.trim();
-    }
-    return null;
-  } catch {
-    return null;
-  } finally {
-    clearTimeout(timeout);
-  }
-}

@@ -1,7 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import {
   extractYouTubeId,
-  fetchYouTubeTitle,
   getCanonicalYouTubeUrl,
   getYouTubeEmbedUrl,
   getYouTubeThumbnailUrl,
@@ -35,17 +34,5 @@ describe('youtube helpers', () => {
       'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1&autoplay=1',
     );
     expect(getYouTubeEmbedUrl('invalid')).toBe('');
-  });
-
-  it('fetches video title via noembed and handles errors cleanly', async () => {
-    const okFetch = vi.fn<typeof fetch>().mockResolvedValue(
-      new Response(JSON.stringify({ title: '  My Awesome Video  ' }), { status: 200 }),
-    );
-    await expect(fetchYouTubeTitle('dQw4w9WgXcQ', okFetch)).resolves.toBe('My Awesome Video');
-
-    const errFetch = vi.fn<typeof fetch>().mockResolvedValue(
-      new Response(JSON.stringify({ error: 'Not found' }), { status: 404 }),
-    );
-    await expect(fetchYouTubeTitle('dQw4w9WgXcQ', errFetch)).resolves.toBeNull();
   });
 });

@@ -20,7 +20,6 @@ export interface VideoPost {
   youtubeUrl: string;
   youtubeId: string;
   description: string;
-  tags: string[];
   pinned: boolean;
   createdAt: string;
   updatedAt?: string;
@@ -37,5 +36,4 @@ export type ThemeMode = 'dark' | 'light';
 
 export type RouteState =
   | { view: 'feed' }
-  | { view: 'post'; postId: string }
-  | { view: 'admin' };
+  | { view: 'post'; postId: string };

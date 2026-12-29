@@ -74,16 +74,6 @@ export function PostCard({ post, onOpenDetail }: PostCardProps) {
 
         {post.description && <p className="post-card-desc">{post.description}</p>}
 
-        {post.tags.length > 0 && (
-          <div className="chip-row">
-            {post.tags.slice(0, 3).map((tag) => (
-              <span key={tag} className="chip chip-static">
-                {tag}
-              </span>
-            ))}
-          </div>
-        )}
-
         {post.files.length > 0 && (
           <div className="post-downloads-section">
             <div className="downloads-header">
