@@ -71,8 +71,18 @@ export function FileList({ postId, files, maxVisible, onShowAll }: FileListProps
               </span>
 
               <div className="file-info">
-                <div className="file-name" title={file.name}>
-                  {file.name}
+                <div className="file-name-row">
+                  <span className="file-name" title={file.name}>
+                    {file.name}
+                  </span>
+                  {count !== null && (
+                    <span
+                      className="file-count-box tabular"
+                      title={`${count} download${count === 1 ? '' : 's'}`}
+                    >
+                      {formatDownloadCount(count)}
+                    </span>
+                  )}
                 </div>
                 <div className="file-meta">
                   <span>{ext}</span>
@@ -96,19 +106,12 @@ export function FileList({ postId, files, maxVisible, onShowAll }: FileListProps
                       : `${actionLabel} ${file.name}`
                   }
                 >
-                  <span className="file-download-label">
-                    {isExternal ? (
-                      <ExternalLink size={13} aria-hidden="true" />
-                    ) : (
-                      <Download size={13} aria-hidden="true" />
-                    )}
-                    <span>{actionLabel}</span>
-                  </span>
-                  {count !== null && (
-                    <span className="file-download-count tabular" title={`${count} download${count === 1 ? '' : 's'}`}>
-                      {formatDownloadCount(count)}
-                    </span>
+                  {isExternal ? (
+                    <ExternalLink size={13} aria-hidden="true" />
+                  ) : (
+                    <Download size={13} aria-hidden="true" />
                   )}
+                  <span>{actionLabel}</span>
                 </button>
               )}
             </div>
