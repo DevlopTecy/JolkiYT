@@ -99,8 +99,8 @@ export function App() {
   const heroPost = !isSearching && allPosts.length > 0 ? allPosts[0] : null;
   const libraryPosts = useMemo(() => {
     if (isSearching) return filterPosts(allPosts, searchQuery);
-    return heroPost ? allPosts.slice(1) : allPosts;
-  }, [allPosts, heroPost, isSearching, searchQuery]);
+    return allPosts;
+  }, [allPosts, isSearching, searchQuery]);
 
   const activePost = useMemo(() => {
     if (route.view !== 'post') return null;
@@ -209,7 +209,7 @@ export function App() {
               <section className="library-section" aria-labelledby="library-heading">
                 <div className="library-header">
                   <h2 id="library-heading" className="section-title">
-                    {isSearching ? 'Results' : 'More videos'}
+                    {isSearching ? 'Results' : 'All videos'}
                   </h2>
                   {isSearching && (
                     <span className="section-count tabular">
