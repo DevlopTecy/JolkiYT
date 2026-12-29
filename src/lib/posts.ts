@@ -1,4 +1,4 @@
-import { isSafeHttpUrl } from './files';
+import { isSafeHttpsUrl } from './files';
 import { getCanonicalYouTubeUrl, isValidYouTubeId } from './youtube';
 import type { PostFile, PostsDocument, VideoPost } from '../types';
 
@@ -34,7 +34,7 @@ function normalizeFile(raw: unknown): PostFile | null {
     };
   }
 
-  if (typeof item.url !== 'string' || !isSafeHttpUrl(item.url)) return null;
+  if (typeof item.url !== 'string' || !isSafeHttpsUrl(item.url)) return null;
   return {
     id,
     name,
@@ -54,7 +54,7 @@ function normalizePost(raw: unknown): VideoPost | null {
   if (!id || !title || !isValidYouTubeId(youtubeId)) return null;
 
   const youtubeUrl =
-    typeof item.youtubeUrl === 'string' && isSafeHttpUrl(item.youtubeUrl)
+    typeof item.youtubeUrl === 'string' && isSafeHttpsUrl(item.youtubeUrl)
       ? item.youtubeUrl.trim()
       : getCanonicalYouTubeUrl(youtubeId);
 

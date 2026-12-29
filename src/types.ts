@@ -10,7 +10,7 @@ export interface PostFile {
   path?: string;
   /** Git blob SHA when source === 'github'. */
   sha?: string;
-  /** Safe HTTP/HTTPS URL when source === 'external'. */
+  /** Safe HTTPS URL when source === 'external'. */
   url?: string;
 }
 
@@ -34,6 +34,9 @@ export interface PostsDocument {
 
 export type ThemeMode = 'dark' | 'light';
 
+export type LegalPageId = 'privacy' | 'terms' | 'disclaimer' | 'copyright';
+
 export type RouteState =
   | { view: 'feed' }
-  | { view: 'post'; postId: string };
+  | { view: 'post'; postId: string; focusDownloads?: boolean }
+  | { view: 'legal'; page: LegalPageId };

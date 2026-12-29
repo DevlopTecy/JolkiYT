@@ -1,30 +1,39 @@
-import { type ReactNode, useEffect, useState } from 'react';
-import { Check, Copy, Download, Pin, Play, X } from 'lucide-react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { AlertTriangle, Check, Copy, Download, Pin, Play, X } from 'lucide-react';
 import { formatDownloadCount, getPostTotalDownloads } from '../lib/counters';
 import { useDownloadCounts } from '../lib/DownloadCountsContext';
-import { isSafeHttpUrl } from '../lib/files';
+import { getExternalHostname, isSafeHttpsUrl } from '../lib/files';
+import { useModalBehavior } from '../lib/modalFocus';
 import { formatPostDate } from '../lib/posts';
-import { getYouTubeEmbedUrl, getYouTubeThumbnailUrl } from '../lib/youtube';
+import { getYouTubeEmbedUrl } from '../lib/youtube';
 import type { VideoPost } from '../types';
 import { FileList } from './FileList';
 import { YouTubeIcon } from './YouTubeIcon';
+import { YouTubeThumbnail } from './YouTubeThumbnail';
 
 interface PostDetailModalProps {
   post: VideoPost;
+  focusDownloads?: boolean;
   onClose: () => void;
 }
 
 function renderLinkifiedText(text: string): ReactNode[] {
-  const urlRegex = /(https?:\/\/[^\s<>"']+)/g;
+  const urlRegex = /(https:\/\/[^\s<>"']+)/g;
   const parts = text.split(urlRegex);
   return parts.map((part, index) => {
-    if (part.startsWith('http://') || part.startsWith('https://')) {
+    if (part.startsWith('https://')) {
       const trimmed = part.replace(/[),.;!?]+$/, '');
       const suffix = part.slice(trimmed.length);
-      if (isSafeHttpUrl(trimmed)) {
+      if (isSafeHttpsUrl(trimmed)) {
+        const host = getExternalHostname(trimmed);
         return (
           <span key={`${index}-${trimmed}`}>
-            <a href={trimmed} target="_blank" rel="noopener noreferrer">
+            <a
+              href={trimmed}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={`External link: ${host}`}
+            >
               {trimmed}
             </a>
             {suffix}
@@ -36,11 +45,28 @@ function renderLinkifiedText(text: string): ReactNode[] {
   });
 }
 
-export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
+export function PostDetailModal({
+  post,
+  focusDownloads = false,
+  onClose,
+}: PostDetailModalProps) {
   const [copied, setCopied] = useState(false);
   const [playing, setPlaying] = useState(false);
-  const [thumbFailed, setThumbFailed] = useState(false);
   const { getCount } = useDownloadCounts();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const downloadsRef = useRef<HTMLDivElement | null>(null);
+
+  useModalBehavior(dialogRef, onClose, true);
+
+  useEffect(() => {
+    if (focusDownloads && downloadsRef.current) {
+      const timer = setTimeout(() => {
+        downloadsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [focusDownloads]);
 
   const totalDownloads = getPostTotalDownloads(
     post.id,
@@ -48,17 +74,7 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
     getCount,
   );
 
-  const thumbnailSrc = thumbFailed
-    ? getYouTubeThumbnailUrl(post.youtubeId, 'mqdefault')
-    : getYouTubeThumbnailUrl(post.youtubeId, 'hqdefault');
-
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose();
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  const hasExternalLinks = post.files.some((file) => file.source === 'external');
 
   async function handleCopyLink() {
     const shareUrl = `${window.location.origin}${window.location.pathname}#/post/${encodeURIComponent(post.id)}`;
@@ -67,13 +83,13 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard API may be unavailable on non-HTTPS previews.
+      // Clipboard API may be unavailable on restricted contexts.
     }
   }
 
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop detail-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="post-detail-title"
@@ -81,7 +97,7 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="modal-panel">
+      <div ref={dialogRef} className="modal-panel" tabIndex={-1}>
         <div className="modal-header">
           <div className="modal-title-group">
             <h2 id="post-detail-title" className="modal-title">
@@ -89,7 +105,7 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
             </h2>
             {totalDownloads !== null && (
               <span
-                className="post-download-box tabular"
+                className="download-count-badge tabular"
                 title={`${totalDownloads} download${totalDownloads === 1 ? '' : 's'}`}
                 aria-label={`${totalDownloads} download${totalDownloads === 1 ? '' : 's'}`}
               >
@@ -122,30 +138,27 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
               type="button"
               className="thumb-button"
               onClick={() => setPlaying(true)}
-              aria-label={`Play ${post.title}`}
+              aria-label={`Play ${post.title} using YouTube privacy-enhanced mode`}
             >
-              <img
-                src={thumbnailSrc}
-                alt={post.title}
-                onError={() => {
-                  if (!thumbFailed) setThumbFailed(true);
-                }}
-              />
-              <span className="play-badge" aria-hidden="true">
+              <YouTubeThumbnail videoId={post.youtubeId} alt={post.title} loading="eager" />
+              <span className="play-badge play-badge-lg" aria-hidden="true">
                 <Play size={22} fill="currentColor" strokeWidth={0} />
+              </span>
+              <span className="embed-privacy-note">
+                Click to load player (youtube-nocookie.com)
               </span>
             </button>
           )}
         </div>
 
         <div className="modal-body">
-          <div className="feed-heading-row">
+          <div className="detail-meta-bar">
             <div className="chip-row">
-              <span className="page-count">{formatPostDate(post.createdAt)}</span>
+              <span className="card-meta tabular">{formatPostDate(post.createdAt)}</span>
               {post.pinned && (
-                <span className="chip chip-static pinned">
-                  <Pin size={11} aria-hidden="true" />
-                  Pinned
+                <span className="eyebrow-pill is-pinned">
+                  <Pin size={10} aria-hidden="true" />
+                  <span>Pinned</span>
                 </span>
               )}
             </div>
@@ -154,10 +167,10 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
               <button
                 type="button"
                 className="btn btn-secondary btn-sm"
-                onClick={handleCopyLink}
+                onClick={() => void handleCopyLink()}
               >
-                {copied ? <Check size={14} /> : <Copy size={14} />}
-                <span>{copied ? 'Copied' : 'Copy link'}</span>
+                {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                <span>{copied ? 'Link copied' : 'Copy link'}</span>
               </button>
               <a
                 href={post.youtubeUrl}
@@ -165,7 +178,7 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
                 rel="noopener noreferrer"
                 className="btn btn-secondary btn-sm"
               >
-                <YouTubeIcon size={16} variant="color" />
+                <YouTubeIcon size={16} />
                 <span>YouTube</span>
               </a>
             </div>
@@ -176,15 +189,27 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
           )}
 
           {post.files.length > 0 && (
-            <div className="post-downloads-section" style={{ marginTop: 0 }}>
+            <section
+              ref={downloadsRef}
+              className={`detail-downloads${focusDownloads ? ' is-highlighted' : ''}`}
+              aria-labelledby="detail-downloads-heading"
+            >
               <div className="downloads-header">
-                <span>Downloads</span>
-                <span className="tabular">
+                <h3 id="detail-downloads-heading" className="downloads-heading">
+                  Downloads
+                </h3>
+                <span className="card-meta tabular">
                   {post.files.length} file{post.files.length === 1 ? '' : 's'}
                 </span>
               </div>
+              {hasExternalLinks && (
+                <p className="downloads-safety-note">
+                  <AlertTriangle size={13} aria-hidden="true" />
+                  <span>External links open third-party HTTPS websites outside JolkiYT.</span>
+                </p>
+              )}
               <FileList postId={post.id} files={post.files} />
-            </div>
+            </section>
           )}
         </div>
       </div>

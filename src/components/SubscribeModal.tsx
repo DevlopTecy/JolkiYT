@@ -1,16 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, Download, ExternalLink, X } from 'lucide-react';
+import { AlertTriangle, Check, Download, ExternalLink, X } from 'lucide-react';
 import { SITE_CONFIG } from '../config';
 import { formatDownloadCount } from '../lib/counters';
 import { useDownloadCounts } from '../lib/DownloadCountsContext';
 import {
   downloadPostFile,
   formatBytes,
+  getExternalHostname,
   getFileDownloadUrl,
   getFileExtensionLabel,
+  isArchiveOrExecutable,
+  sanitizeDownloadFilename,
 } from '../lib/files';
+import { useModalBehavior } from '../lib/modalFocus';
 import type { PostFile } from '../types';
+import { BrandLogo } from './BrandLogo';
 import { YouTubeIcon } from './YouTubeIcon';
 
 interface SubscribeModalProps {
@@ -25,27 +30,22 @@ export function SubscribeModal({ postId, file, onClose }: SubscribeModalProps) {
   const [completed, setCompleted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const { getCount, recordDownload } = useDownloadCounts();
+  const dialogRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        onClose();
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown, true);
-    return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, [onClose]);
+  useModalBehavior(dialogRef, onClose, true);
 
   const directUrl = getFileDownloadUrl(file);
+  const displayName = sanitizeDownloadFilename(file.name);
   const ext = getFileExtensionLabel(file.name, file.source);
+  const isExternal = file.source === 'external';
+  const isRisky = isArchiveOrExecutable(file);
+  const hostname = isExternal && file.url ? getExternalHostname(file.url) : '';
   const count = getCount(postId, file.id);
-  const metaParts = [ext];
-  if (file.size !== null) metaParts.push(formatBytes(file.size));
+
+  const metaParts = [ext, formatBytes(file.size)];
   if (count !== null) {
     metaParts.push(`${formatDownloadCount(count)} download${count === 1 ? '' : 's'}`);
   }
-  const metaLabel = metaParts.join(' · ');
 
   async function handleDownload() {
     setErrorMsg(null);
@@ -74,7 +74,7 @@ export function SubscribeModal({ postId, file, onClose }: SubscribeModalProps) {
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="subscribe-modal">
+      <div ref={dialogRef} className="subscribe-modal" tabIndex={-1}>
         <button
           type="button"
           className="icon-btn subscribe-close"
@@ -84,37 +84,38 @@ export function SubscribeModal({ postId, file, onClose }: SubscribeModalProps) {
           <X size={16} />
         </button>
 
-        <div className="subscribe-icon-wrap" aria-hidden="true">
-          <YouTubeIcon size={34} variant="color" />
+        <div className="subscribe-brand-mark">
+          <BrandLogo size={44} />
         </div>
 
         <div className="subscribe-header">
           <h2 id="subscribe-modal-title" className="subscribe-title">
-            Subscribe to {SITE_CONFIG.name}
+            Ready to download
           </h2>
-          <p className="subscribe-subtitle" title={file.name}>
-            {file.name}
+          <p className="subscribe-subtitle" title={displayName}>
+            {displayName}
           </p>
-          <span className="subscribe-meta tabular">{metaLabel}</span>
+          <span className="subscribe-meta tabular">{metaParts.join(' · ')}</span>
         </div>
 
-        <div className="subscribe-actions">
-          <a
-            href={SITE_CONFIG.subscribeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-subscribe"
-          >
-            <YouTubeIcon size={18} variant="inverse-red" />
-            <span>Subscribe</span>
-          </a>
+        {(isExternal || isRisky) && (
+          <div className="alert alert-warning" role="note">
+            <AlertTriangle size={15} className="alert-icon" aria-hidden="true" />
+            <span>
+              {isExternal
+                ? `This link opens an external website (${hostname || 'third-party host'}). Check the source before downloading.`
+                : 'This file is a program or archive. Scan it with antivirus software before opening or running it.'}
+            </span>
+          </div>
+        )}
 
-          {file.source === 'external' && directUrl ? (
+        <div className="subscribe-actions">
+          {isExternal && directUrl ? (
             <a
               href={directUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-download-gray"
+              className="btn-download-primary"
               onClick={() => {
                 setCompleted(true);
                 void recordDownload(postId, file.id);
@@ -126,7 +127,7 @@ export function SubscribeModal({ postId, file, onClose }: SubscribeModalProps) {
           ) : (
             <button
               type="button"
-              className="btn-download-gray"
+              className={`btn-download-primary${completed && !downloading ? ' is-done' : ''}`}
               onClick={() => void handleDownload()}
               disabled={downloading}
             >
@@ -142,7 +143,7 @@ export function SubscribeModal({ postId, file, onClose }: SubscribeModalProps) {
                       ? `Downloading ${progress}%`
                       : 'Downloading...'
                     : completed
-                      ? 'Download again'
+                      ? 'Downloaded — save again'
                       : 'Download file'}
                 </span>
               </span>
@@ -155,7 +156,21 @@ export function SubscribeModal({ postId, file, onClose }: SubscribeModalProps) {
               )}
             </button>
           )}
+
+          <a
+            href={SITE_CONFIG.subscribeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-subscribe-optional"
+          >
+            <YouTubeIcon size={18} />
+            <span>Subscribe (optional)</span>
+          </a>
         </div>
+
+        <p className="subscribe-note">
+          Subscribing is completely optional and is never required to download files.
+        </p>
 
         {errorMsg && (
           <div className="alert alert-error" role="alert" style={{ width: '100%' }}>

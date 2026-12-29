@@ -4,21 +4,18 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
-    <title>JolkiYT — Videos &amp; Downloads</title>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' https://i.ytimg.com data:; frame-src https://www.youtube-nocookie.com; connect-src 'self' https://raw.githubusercontent.com https://abacus.jasoncameron.dev; base-uri 'self'; form-action 'self'; object-src 'none';"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>JolkiYT — Videos &amp; Companion Files</title>
     <meta
       name="description"
-      content="Watch JolkiYT YouTube videos and download companion files."
+      content="Independent creator hub for JolkiYT videos, prompts, guides, and companion downloads."
     />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <script>
-      try {
-        var saved = localStorage.getItem('jolkiyt-theme');
-        var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
-        document.documentElement.setAttribute('data-theme', theme);
-      } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      }
-    </script>
+    <script src="./theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

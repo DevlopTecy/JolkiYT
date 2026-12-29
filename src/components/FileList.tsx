@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  AlertTriangle,
   Download,
   ExternalLink,
   File,
@@ -9,11 +10,15 @@ import {
   FileText,
   Link2,
 } from 'lucide-react';
+import { formatDownloadCount } from '../lib/counters';
 import { useDownloadCounts } from '../lib/DownloadCountsContext';
 import {
   formatBytes,
+  getExternalHostname,
   getFileDownloadUrl,
   getFileExtensionLabel,
+  isArchiveOrExecutable,
+  sanitizeDownloadFilename,
 } from '../lib/files';
 import type { PostFile } from '../types';
 import { SubscribeModal } from './SubscribeModal';
@@ -21,47 +26,44 @@ import { SubscribeModal } from './SubscribeModal';
 interface FileListProps {
   postId: string;
   files: PostFile[];
-  maxVisible?: number;
-  onShowAll?: () => void;
 }
 
 function FileTypeIcon({ file }: { file: PostFile }) {
-  if (file.source === 'external') return <Link2 size={15} aria-hidden="true" />;
+  if (file.source === 'external') return <Link2 size={16} aria-hidden="true" />;
   const ext = getFileExtensionLabel(file.name, file.source).toLowerCase();
-  if (['zip', 'rar', '7z', 'tar', 'gz', 'bz2'].includes(ext)) {
-    return <FileArchive size={15} aria-hidden="true" />;
+  if (['zip', 'rar', '7z', 'tar', 'gz', 'bz2', 'xz', 'iso'].includes(ext)) {
+    return <FileArchive size={16} aria-hidden="true" />;
   }
   if (['png', 'jpg', 'jpeg', 'webp', 'gif', 'svg'].includes(ext)) {
-    return <FileImage size={15} aria-hidden="true" />;
+    return <FileImage size={16} aria-hidden="true" />;
   }
-  if (['json', 'js', 'ts', 'tsx', 'py', 'xml', 'yaml', 'yml', 'ini', 'cfg', 'bat', 'ps1', 'sh', 'css', 'html'].includes(ext)) {
-    return <FileCode size={15} aria-hidden="true" />;
+  if (['json', 'js', 'ts', 'tsx', 'py', 'xml', 'yaml', 'yml', 'ini', 'cfg', 'bat', 'cmd', 'ps1', 'sh', 'css', 'html'].includes(ext)) {
+    return <FileCode size={16} aria-hidden="true" />;
   }
   if (['pdf', 'txt', 'md', 'doc', 'docx', 'csv'].includes(ext)) {
-    return <FileText size={15} aria-hidden="true" />;
+    return <FileText size={16} aria-hidden="true" />;
   }
-  return <File size={15} aria-hidden="true" />;
+  return <File size={16} aria-hidden="true" />;
 }
 
-export function FileList({ postId, files, maxVisible, onShowAll }: FileListProps) {
+export function FileList({ postId, files }: FileListProps) {
   const [selectedFile, setSelectedFile] = useState<PostFile | null>(null);
   const { getCount } = useDownloadCounts();
 
   if (files.length === 0) return null;
 
-  const visibleFiles = maxVisible ? files.slice(0, maxVisible) : files;
-  const hiddenCount = maxVisible ? Math.max(0, files.length - maxVisible) : 0;
-
   return (
     <>
       <div className="file-list">
-        {visibleFiles.map((file) => {
+        {files.map((file) => {
           const directUrl = getFileDownloadUrl(file);
           const ext = getFileExtensionLabel(file.name, file.source);
           const isExternal = file.source === 'external';
+          const isRisky = isArchiveOrExecutable(file);
           const canOpen = !isExternal || Boolean(directUrl);
-          const actionLabel = isExternal ? 'Open' : 'Download';
+          const displayName = sanitizeDownloadFilename(file.name);
           const count = getCount(postId, file.id);
+          const hostname = isExternal && file.url ? getExternalHostname(file.url) : '';
 
           return (
             <div key={file.id} className="file-row">
@@ -70,16 +72,31 @@ export function FileList({ postId, files, maxVisible, onShowAll }: FileListProps
               </span>
 
               <div className="file-info">
-                <div className="file-name" title={file.name}>
-                  {file.name}
+                <div className="file-name" title={displayName}>
+                  {displayName}
                 </div>
                 <div className="file-meta">
-                  <span>{ext}</span>
-                  {file.size !== null && (
+                  <span className="file-type-pill">{ext}</span>
+                  <span>{formatBytes(file.size)}</span>
+                  {count !== null && (
                     <>
                       <span aria-hidden="true">·</span>
-                      <span>{formatBytes(file.size)}</span>
+                      <span className="tabular">
+                        {formatDownloadCount(count)} download{count === 1 ? '' : 's'}
+                      </span>
                     </>
+                  )}
+                  {isExternal && hostname && (
+                    <span className="file-flag-pill">
+                      <AlertTriangle size={11} aria-hidden="true" />
+                      <span>External: {hostname}</span>
+                    </span>
+                  )}
+                  {isRisky && (
+                    <span className="file-flag-pill">
+                      <AlertTriangle size={11} aria-hidden="true" />
+                      <span>Program / archive</span>
+                    </span>
                   )}
                 </div>
               </div>
@@ -87,31 +104,21 @@ export function FileList({ postId, files, maxVisible, onShowAll }: FileListProps
               {canOpen && (
                 <button
                   type="button"
-                  className="file-download-btn"
+                  className="btn btn-secondary btn-sm file-action-btn"
                   onClick={() => setSelectedFile(file)}
-                  aria-label={
-                    count !== null
-                      ? `${actionLabel} ${file.name}, ${count} download${count === 1 ? '' : 's'}`
-                      : `${actionLabel} ${file.name}`
-                  }
+                  aria-label={`${isExternal ? 'Open external link for' : 'Download'} ${displayName} (${ext}, ${formatBytes(file.size)})`}
                 >
                   {isExternal ? (
-                    <ExternalLink size={13} aria-hidden="true" />
+                    <ExternalLink size={14} aria-hidden="true" />
                   ) : (
-                    <Download size={13} aria-hidden="true" />
+                    <Download size={14} aria-hidden="true" />
                   )}
-                  <span>{actionLabel}</span>
+                  <span>{isExternal ? 'Open link' : 'Download'}</span>
                 </button>
               )}
             </div>
           );
         })}
-
-        {hiddenCount > 0 && onShowAll && (
-          <button type="button" className="file-more-btn" onClick={onShowAll}>
-            View {hiddenCount} more file{hiddenCount === 1 ? '' : 's'}
-          </button>
-        )}
       </div>
 
       {selectedFile && (

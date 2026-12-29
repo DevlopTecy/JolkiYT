@@ -1,116 +1,94 @@
-import { useState } from 'react';
-import { Download, Pin, Play } from 'lucide-react';
+import { ArrowUpRight, Download, FolderDown, Pin, Play } from 'lucide-react';
 import { formatDownloadCount, getPostTotalDownloads } from '../lib/counters';
 import { useDownloadCounts } from '../lib/DownloadCountsContext';
 import { formatPostDate } from '../lib/posts';
-import { getYouTubeEmbedUrl, getYouTubeThumbnailUrl } from '../lib/youtube';
 import type { VideoPost } from '../types';
-import { FileList } from './FileList';
+import { YouTubeThumbnail } from './YouTubeThumbnail';
 
 interface PostCardProps {
   post: VideoPost;
-  onOpenDetail: (postId: string) => void;
+  index: number;
+  featuredSingle?: boolean;
+  onOpenDetail: (postId: string, focusDownloads?: boolean) => void;
 }
 
-export function PostCard({ post, onOpenDetail }: PostCardProps) {
-  const [playing, setPlaying] = useState(false);
-  const [thumbFailed, setThumbFailed] = useState(false);
+export function PostCard({ post, index, featuredSingle = false, onOpenDetail }: PostCardProps) {
   const { getCount } = useDownloadCounts();
-
   const totalDownloads = getPostTotalDownloads(
     post.id,
     post.files.map((file) => file.id),
     getCount,
   );
 
-  const thumbnailSrc = thumbFailed
-    ? getYouTubeThumbnailUrl(post.youtubeId, 'mqdefault')
-    : getYouTubeThumbnailUrl(post.youtubeId, 'hqdefault');
-
   return (
-    <article className="post-card">
-      <div className="media-frame">
-        {playing ? (
-          <iframe
-            src={getYouTubeEmbedUrl(post.youtubeId, true)}
-            title={post.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
-        ) : (
+    <article
+      className={`post-card${featuredSingle ? ' is-wide' : ''}`}
+      style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
+    >
+      <button
+        type="button"
+        className="card-media"
+        onClick={() => onOpenDetail(post.id, false)}
+        aria-label={`Watch ${post.title}`}
+      >
+        <YouTubeThumbnail videoId={post.youtubeId} alt={post.title} loading="lazy" />
+        <span className="play-badge" aria-hidden="true">
+          <Play size={17} fill="currentColor" strokeWidth={0} />
+        </span>
+      </button>
+
+      <div className="card-body">
+        <div className="card-meta-row">
+          <span className="card-meta tabular">{formatPostDate(post.createdAt)}</span>
+          <div className="card-meta-badges">
+            {post.pinned && (
+              <span className="eyebrow-pill is-pinned">
+                <Pin size={10} aria-hidden="true" />
+                <span>Pinned</span>
+              </span>
+            )}
+            {totalDownloads !== null && (
+              <span
+                className="download-count-badge tabular"
+                title={`${totalDownloads} download${totalDownloads === 1 ? '' : 's'}`}
+                aria-label={`${totalDownloads} download${totalDownloads === 1 ? '' : 's'}`}
+              >
+                <Download size={11} aria-hidden="true" />
+                <span>{formatDownloadCount(totalDownloads)}</span>
+              </span>
+            )}
+          </div>
+        </div>
+
+        <h3 className="card-title">
           <button
             type="button"
-            className="thumb-button"
-            onClick={() => setPlaying(true)}
-            aria-label={`Play ${post.title}`}
+            className="card-title-btn"
+            onClick={() => onOpenDetail(post.id, false)}
           >
-            <img
-              src={thumbnailSrc}
-              alt={post.title}
-              loading="lazy"
-              onError={() => {
-                if (!thumbFailed) setThumbFailed(true);
-              }}
-            />
-            <span className="play-badge" aria-hidden="true">
-              <Play size={18} fill="currentColor" strokeWidth={0} />
-            </span>
+            {post.title}
           </button>
+        </h3>
+
+        {featuredSingle && post.description && (
+          <p className="card-desc-wide">{post.description}</p>
         )}
-      </div>
 
-      <div className="post-card-body">
-        <div className="post-card-meta">
-          <span className="tabular">{formatPostDate(post.createdAt)}</span>
-          {post.pinned && (
-            <span className="chip chip-static pinned">
-              <Pin size={11} aria-hidden="true" />
-              Pinned
-            </span>
-          )}
+        <div className="card-footer">
+          <span className="card-meta tabular">
+            {post.files.length} file{post.files.length === 1 ? '' : 's'}
+          </span>
+
+          <button
+            type="button"
+            className="card-downloads-row"
+            onClick={() => onOpenDetail(post.id, true)}
+          >
+            <FolderDown size={14} aria-hidden="true" />
+            <span>Downloads</span>
+            <ArrowUpRight size={14} className="card-downloads-arrow" aria-hidden="true" />
+          </button>
         </div>
-
-        <div className="post-card-title-row">
-          <h2 className="post-card-title">
-            <button
-              type="button"
-              className="post-title-btn"
-              onClick={() => onOpenDetail(post.id)}
-            >
-              {post.title}
-            </button>
-          </h2>
-          {totalDownloads !== null && (
-            <span
-              className="post-download-box tabular"
-              title={`${totalDownloads} download${totalDownloads === 1 ? '' : 's'}`}
-              aria-label={`${totalDownloads} download${totalDownloads === 1 ? '' : 's'}`}
-            >
-              <Download size={12} aria-hidden="true" />
-              <span>{formatDownloadCount(totalDownloads)}</span>
-            </span>
-          )}
-        </div>
-
-        {post.description && <p className="post-card-desc">{post.description}</p>}
-
-        {post.files.length > 0 && (
-          <div className="post-downloads-section">
-            <div className="downloads-header">
-              <span>Downloads</span>
-              <span className="tabular">
-                {post.files.length} file{post.files.length === 1 ? '' : 's'}
-              </span>
-            </div>
-            <FileList
-              postId={post.id}
-              files={post.files}
-              maxVisible={3}
-              onShowAll={() => onOpenDetail(post.id)}
-            />
-          </div>
-        )}
       </div>
     </article>
   );
