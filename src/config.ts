@@ -1,6 +1,7 @@
 export const SITE_CONFIG = {
   name: 'JolkiYT',
   channelUrl: 'https://www.youtube.com/@JolkiYT/videos',
+  subscribeUrl: 'https://www.youtube.com/@JolkiYT?sub_confirmation=1',
   repoOwner: 'DevlopTecy',
   repoName: 'JolkiYT',
   branch: 'main',

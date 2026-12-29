@@ -1,13 +1,25 @@
 interface YouTubeIconProps {
   size?: number;
-  variant?: 'color' | 'mono' | 'inverse';
+  variant?: 'color' | 'mono' | 'inverse' | 'inverse-red';
   className?: string;
 }
 
 export function YouTubeIcon({ size = 20, variant = 'mono', className }: YouTubeIconProps) {
   const height = Math.round((size * 20) / 28);
-  const bodyFill = variant === 'color' ? '#FF0000' : variant === 'inverse' ? '#FFFFFF' : 'currentColor';
-  const playFill = variant === 'color' ? '#FFFFFF' : variant === 'inverse' ? 'var(--primary-bg)' : 'var(--bg)';
+  const bodyFill =
+    variant === 'color'
+      ? '#FF0000'
+      : variant === 'inverse' || variant === 'inverse-red'
+        ? '#FFFFFF'
+        : 'currentColor';
+  const playFill =
+    variant === 'color'
+      ? '#FFFFFF'
+      : variant === 'inverse-red'
+        ? '#CC0000'
+        : variant === 'inverse'
+          ? 'var(--primary-bg)'
+          : 'var(--bg)';
 
   return (
     <svg
