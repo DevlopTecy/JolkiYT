@@ -107,9 +107,6 @@ export function App() {
     return allPosts.find((post) => post.id === route.postId) ?? null;
   }, [route, allPosts]);
 
-  const gridLayout =
-    libraryPosts.length === 1 ? 'single' : libraryPosts.length === 2 ? 'pair' : 'many';
-
   return (
     <DownloadCountsProvider posts={allPosts}>
       <div className="app-shell">
@@ -252,13 +249,12 @@ export function App() {
                     </div>
                   )
                 ) : (
-                  <div className="posts-grid" data-layout={gridLayout}>
+                  <div className="posts-grid">
                     {libraryPosts.map((post, index) => (
                       <PostCard
                         key={post.id}
                         post={post}
                         index={index}
-                        featuredSingle={gridLayout === 'single'}
                         onOpenDetail={handleOpenDetail}
                       />
                     ))}

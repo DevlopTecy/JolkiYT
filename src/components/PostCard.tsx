@@ -8,11 +8,10 @@ import { YouTubeThumbnail } from './YouTubeThumbnail';
 interface PostCardProps {
   post: VideoPost;
   index: number;
-  featuredSingle?: boolean;
   onOpenDetail: (postId: string, focusDownloads?: boolean) => void;
 }
 
-export function PostCard({ post, index, featuredSingle = false, onOpenDetail }: PostCardProps) {
+export function PostCard({ post, index, onOpenDetail }: PostCardProps) {
   const { getCount } = useDownloadCounts();
   const totalDownloads = getPostTotalDownloads(
     post.id,
@@ -22,7 +21,7 @@ export function PostCard({ post, index, featuredSingle = false, onOpenDetail }: 
 
   return (
     <article
-      className={`post-card${featuredSingle ? ' is-wide' : ''}`}
+      className="post-card"
       style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
     >
       <button
@@ -70,9 +69,7 @@ export function PostCard({ post, index, featuredSingle = false, onOpenDetail }: 
           </button>
         </h3>
 
-        {featuredSingle && post.description && (
-          <p className="card-desc-wide">{post.description}</p>
-        )}
+        {post.description && <p className="card-desc">{post.description}</p>}
 
         <div className="card-footer">
           <span className="card-meta tabular">
