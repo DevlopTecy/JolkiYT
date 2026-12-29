@@ -23,7 +23,7 @@ This site uses the following open-source libraries, self-hosted fonts, icons, an
 
 ## Brand assets and media
 
-- **JolkiYT logo and favicon:** Original vector mark created for this repository (`src/components/BrandLogo.tsx`, `public/favicon.svg`).
+- **JolkiYT logo and favicon:** Provided by the site owner (`public/logo.png`, `public/favicon.png`, rendered via `src/components/BrandLogo.tsx`).
 - **YouTube icon:** Unaltered YouTube play-button trademark (`src/components/YouTubeIcon.tsx`), used solely on links that navigate directly to YouTube, in accordance with YouTube brand guidelines. YouTube is a trademark of Google LLC. JolkiYT is an independent site, not affiliated with or endorsed by YouTube or Google.
 - **Video thumbnails and embeds:** Loaded directly from YouTube (`i.ytimg.com` and click-to-load `www.youtube-nocookie.com`) for videos published by JolkiYT on YouTube.
 
