@@ -1,7 +1,26 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-29T13:53:30.330Z",
+  "updatedAt": "2026-12-29T14:12:46.611Z",
   "posts": [
+    {
+      "id": "how-to-make-3d-build-using-free-antigravity",
+      "title": "How to Make 3D Build Using FREE ANTIGRAVITY",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Vtdp_jhOzJk",
+      "youtubeId": "Vtdp_jhOzJk",
+      "description": "LAST STOP HOME — night bus game prompt pack (10 prompts, LEVEL 0–9).",
+      "pinned": false,
+      "createdAt": "2026-12-29T14:12:46.611Z",
+      "files": [
+        {
+          "id": "last-stop-home-prompts-md",
+          "name": "last-stop-home-10-prompts.md",
+          "size": 7137,
+          "mime": "text/markdown",
+          "source": "github",
+          "path": "files/how-to-make-3d-build-using-free-antigravity/last-stop-home-10-prompts.md"
+        }
+      ]
+    },
     {
       "id": "how-to-build-games-using-free-antigravity",
       "title": "How to Build Games Using FREE ANTIGRAVITY",
