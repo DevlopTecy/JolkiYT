@@ -4,6 +4,7 @@ import {
   fetchDownloadCount,
   fetchDownloadCounts,
   formatDownloadCount,
+  getPostTotalDownloads,
   incrementDownloadCount,
 } from '../counters';
 
@@ -50,5 +51,16 @@ describe('download counter helpers', () => {
       .mockRejectedValueOnce(new Error('timeout'));
 
     await expect(fetchDownloadCounts(['k1', 'k2'], batchFetch)).resolves.toEqual({ k1: 5 });
+  });
+
+  it('sums post downloads and returns null when all file counts are unavailable', () => {
+    const lookup = new Map<string, number | null>([
+      ['p1:f1', 2],
+      ['p1:f2', 3],
+      ['p2:f1', null],
+    ]);
+    const getCount = (postId: string, fileId: string) => lookup.get(`${postId}:${fileId}`) ?? null;
+    expect(getPostTotalDownloads('p1', ['f1', 'f2'], getCount)).toBe(5);
+    expect(getPostTotalDownloads('p2', ['f1'], getCount)).toBeNull();
   });
 });

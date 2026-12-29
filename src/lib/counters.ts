@@ -75,3 +75,20 @@ export async function fetchDownloadCounts(
   }
   return counts;
 }
+
+export function getPostTotalDownloads(
+  postId: string,
+  fileIds: readonly string[],
+  getCount: (postId: string, fileId: string) => number | null,
+): number | null {
+  let hasAny = false;
+  let total = 0;
+  for (const fileId of fileIds) {
+    const value = getCount(postId, fileId);
+    if (value !== null) {
+      hasAny = true;
+      total += value;
+    }
+  }
+  return hasAny ? total : null;
+}

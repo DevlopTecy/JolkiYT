@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Pin, Play } from 'lucide-react';
+import { Download, Pin, Play } from 'lucide-react';
+import { formatDownloadCount, getPostTotalDownloads } from '../lib/counters';
+import { useDownloadCounts } from '../lib/DownloadCountsContext';
 import { formatPostDate } from '../lib/posts';
 import { getYouTubeEmbedUrl, getYouTubeThumbnailUrl } from '../lib/youtube';
 import type { VideoPost } from '../types';
@@ -13,6 +15,13 @@ interface PostCardProps {
 export function PostCard({ post, onOpenDetail }: PostCardProps) {
   const [playing, setPlaying] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
+  const { getCount } = useDownloadCounts();
+
+  const totalDownloads = getPostTotalDownloads(
+    post.id,
+    post.files.map((file) => file.id),
+    getCount,
+  );
 
   const thumbnailSrc = thumbFailed
     ? getYouTubeThumbnailUrl(post.youtubeId, 'mqdefault')
@@ -62,15 +71,27 @@ export function PostCard({ post, onOpenDetail }: PostCardProps) {
           )}
         </div>
 
-        <h2 className="post-card-title">
-          <button
-            type="button"
-            className="post-title-btn"
-            onClick={() => onOpenDetail(post.id)}
-          >
-            {post.title}
-          </button>
-        </h2>
+        <div className="post-card-title-row">
+          <h2 className="post-card-title">
+            <button
+              type="button"
+              className="post-title-btn"
+              onClick={() => onOpenDetail(post.id)}
+            >
+              {post.title}
+            </button>
+          </h2>
+          {totalDownloads !== null && (
+            <span
+              className="post-download-box tabular"
+              title={`${totalDownloads} download${totalDownloads === 1 ? '' : 's'}`}
+              aria-label={`${totalDownloads} download${totalDownloads === 1 ? '' : 's'}`}
+            >
+              <Download size={12} aria-hidden="true" />
+              <span>{formatDownloadCount(totalDownloads)}</span>
+            </span>
+          )}
+        </div>
 
         {post.description && <p className="post-card-desc">{post.description}</p>}
 

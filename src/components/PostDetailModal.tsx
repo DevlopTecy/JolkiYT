@@ -1,5 +1,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { Check, Copy, Pin, Play, X } from 'lucide-react';
+import { Check, Copy, Download, Pin, Play, X } from 'lucide-react';
+import { formatDownloadCount, getPostTotalDownloads } from '../lib/counters';
+import { useDownloadCounts } from '../lib/DownloadCountsContext';
 import { isSafeHttpUrl } from '../lib/files';
 import { formatPostDate } from '../lib/posts';
 import { getYouTubeEmbedUrl, getYouTubeThumbnailUrl } from '../lib/youtube';
@@ -38,6 +40,13 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
   const [copied, setCopied] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [thumbFailed, setThumbFailed] = useState(false);
+  const { getCount } = useDownloadCounts();
+
+  const totalDownloads = getPostTotalDownloads(
+    post.id,
+    post.files.map((file) => file.id),
+    getCount,
+  );
 
   const thumbnailSrc = thumbFailed
     ? getYouTubeThumbnailUrl(post.youtubeId, 'mqdefault')
@@ -74,9 +83,21 @@ export function PostDetailModal({ post, onClose }: PostDetailModalProps) {
     >
       <div className="modal-panel">
         <div className="modal-header">
-          <h2 id="post-detail-title" className="modal-title">
-            {post.title}
-          </h2>
+          <div className="modal-title-group">
+            <h2 id="post-detail-title" className="modal-title">
+              {post.title}
+            </h2>
+            {totalDownloads !== null && (
+              <span
+                className="post-download-box tabular"
+                title={`${totalDownloads} download${totalDownloads === 1 ? '' : 's'}`}
+                aria-label={`${totalDownloads} download${totalDownloads === 1 ? '' : 's'}`}
+              >
+                <Download size={12} aria-hidden="true" />
+                <span>{formatDownloadCount(totalDownloads)}</span>
+              </span>
+            )}
+          </div>
           <button
             type="button"
             className="icon-btn"

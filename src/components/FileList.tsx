@@ -9,7 +9,6 @@ import {
   FileText,
   Link2,
 } from 'lucide-react';
-import { formatDownloadCount } from '../lib/counters';
 import { useDownloadCounts } from '../lib/DownloadCountsContext';
 import {
   formatBytes,
@@ -71,18 +70,8 @@ export function FileList({ postId, files, maxVisible, onShowAll }: FileListProps
               </span>
 
               <div className="file-info">
-                <div className="file-name-row">
-                  <span className="file-name" title={file.name}>
-                    {file.name}
-                  </span>
-                  {count !== null && (
-                    <span
-                      className="file-count-box tabular"
-                      title={`${count} download${count === 1 ? '' : 's'}`}
-                    >
-                      {formatDownloadCount(count)}
-                    </span>
-                  )}
+                <div className="file-name" title={file.name}>
+                  {file.name}
                 </div>
                 <div className="file-meta">
                   <span>{ext}</span>
