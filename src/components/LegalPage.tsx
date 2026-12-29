@@ -52,8 +52,10 @@ export function LegalPage({ page, onBack, onNavigateLegal }: LegalPageProps) {
               </li>
               <li>
                 <strong>GitHub Raw Content (<code>raw.githubusercontent.com</code>):</strong>{' '}
-                Loaded automatically on visit to fetch the post catalog (<code>data/posts.json</code>)
-                and when you choose to download a hosted file from <code>files/</code>.
+                Loaded automatically on visit to fetch the post catalog (<code>data/posts.json</code>),
+                when you click <strong>Preview</strong> on a <code>.md</code> or <code>.txt</code>{' '}
+                file, and when you choose to download a hosted file from <code>files/</code>.
+                Previewing a file does <em>not</em> increment the download counter.
               </li>
               <li>
                 <strong>YouTube Thumbnails (<code>i.ytimg.com</code>):</strong> Loaded automatically

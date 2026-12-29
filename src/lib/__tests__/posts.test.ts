@@ -66,4 +66,17 @@ describe('posts helpers', () => {
     expect(filterPosts(SAMPLE_POSTS, 'windows').map((p) => p.id)).toEqual(['p1']);
     expect(filterPosts(SAMPLE_POSTS, 'missing')).toEqual([]);
   });
+
+  it('preserves optional steps while working without them', () => {
+    const doc = normalizePostsDocument({
+      version: 1,
+      updatedAt: '2026-12-29T00:00:00.000Z',
+      posts: [
+        { ...SAMPLE_POSTS[0], steps: ['  Step one  ', '', 'Step two'] },
+        { ...SAMPLE_POSTS[1] },
+      ],
+    });
+    expect(doc.posts[0].steps).toEqual(['Step one', 'Step two']);
+    expect(doc.posts[1].steps).toBeUndefined();
+  });
 });

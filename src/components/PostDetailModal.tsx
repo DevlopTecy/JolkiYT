@@ -188,6 +188,19 @@ export function PostDetailModal({
             <p className="modal-description">{renderLinkifiedText(post.description)}</p>
           )}
 
+          {post.steps && post.steps.length > 0 && (
+            <section className="steps-section" aria-labelledby="detail-steps-heading">
+              <h3 id="detail-steps-heading" className="downloads-heading">
+                How to use
+              </h3>
+              <ol className="steps-list">
+                {post.steps.map((step, index) => (
+                  <li key={`${index}-${step.slice(0, 16)}`}>{step}</li>
+                ))}
+              </ol>
+            </section>
+          )}
+
           {post.files.length > 0 && (
             <section
               ref={downloadsRef}

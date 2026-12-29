@@ -491,14 +491,15 @@ code {
 
 .hero-ambient {
   position: absolute;
-  left: -10%;
-  right: -10%;
+  left: 0;
+  right: 0;
   top: -120px;
   height: 520px;
   pointer-events: none;
   z-index: 0;
+  overflow: hidden;
   background: radial-gradient(
-    ellipse 60% 55% at 62% 38%,
+    ellipse 52% 48% at 62% 38%,
     var(--accent-glow) 0%,
     transparent 70%
   );
@@ -748,8 +749,8 @@ code {
 @media (min-width: 768px) {
   .post-card.is-wide {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    align-items: stretch;
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: center;
   }
 }
 
@@ -766,14 +767,14 @@ code {
 
 .post-card.is-wide .card-media {
   aspect-ratio: 16 / 9;
-  align-self: center;
 }
 
 @media (min-width: 768px) {
   .post-card.is-wide .card-media {
-    width: 100%;
-    height: auto;
+    width: 320px;
+    height: 180px;
     aspect-ratio: 16 / 9;
+    align-self: stretch;
   }
 }
 
@@ -799,9 +800,10 @@ code {
 
 @media (min-width: 768px) {
   .post-card.is-wide .card-body {
-    padding: var(--space-8);
-    justify-content: center;
-    gap: var(--space-4);
+    padding: var(--space-5) var(--space-6);
+    justify-content: space-between;
+    height: 100%;
+    gap: var(--space-3);
   }
 }
 
@@ -833,8 +835,8 @@ code {
 }
 
 .post-card.is-wide .card-title {
-  font-size: clamp(1.375rem, 2.2vw, 1.875rem);
-  line-height: 1.16;
+  font-size: 19px;
+  line-height: 1.25;
 }
 
 .card-title-btn {
@@ -1219,9 +1221,185 @@ code {
   font-weight: 500;
 }
 
-.file-action-btn {
+.file-actions-group {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.file-action-btn {
   flex-shrink: 0;
+}
+
+/* How to use steps */
+.steps-section {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background-color: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.steps-list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+/* File Preview Modal */
+.preview-backdrop {
+  z-index: 75;
+}
+
+@media (min-width: 720px) {
+  .preview-panel {
+    max-width: 840px;
+    max-height: calc(100vh - 48px);
+  }
+}
+
+.preview-header {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.preview-title-block {
+  min-width: 0;
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.preview-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.preview-body {
+  padding: var(--space-5);
+  overflow-y: auto;
+  flex: 1;
+}
+
+@media (min-width: 720px) {
+  .preview-body {
+    padding: var(--space-6);
+  }
+}
+
+.preview-loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.preview-error-state {
+  padding: var(--space-10) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  color: var(--danger-text);
+}
+
+.preview-error-state p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.preview-empty {
+  margin: 0;
+  padding: var(--space-10) 0;
+  text-align: center;
+  color: var(--text-subtle);
+  font-size: 14px;
+}
+
+.preview-plain {
+  margin: 0;
+  padding: var(--space-5);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--surface-2);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.preview-intro {
+  font-family: var(--font-body);
+  color: var(--text-muted);
+  font-size: 13.5px;
+}
+
+.prompt-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.prompt-block {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background-color: var(--surface-2);
+  overflow: hidden;
+}
+
+.prompt-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--surface-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.prompt-block-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--text);
+  min-width: 0;
+}
+
+.prompt-copy-btn {
+  flex-shrink: 0;
+  min-height: 30px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+
+.prompt-block-body {
+  margin: 0;
+  padding: var(--space-4);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 /* Subscribe / Download Modal */

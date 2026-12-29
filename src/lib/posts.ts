@@ -59,6 +59,12 @@ function normalizePost(raw: unknown): VideoPost | null {
       : getCanonicalYouTubeUrl(youtubeId);
 
   const description = typeof item.description === 'string' ? item.description : '';
+  const steps = Array.isArray(item.steps)
+    ? item.steps
+        .filter((entry): entry is string => typeof entry === 'string')
+        .map((entry) => entry.trim())
+        .filter(Boolean)
+    : undefined;
   const pinned = Boolean(item.pinned);
   const createdAt =
     typeof item.createdAt === 'string' && !Number.isNaN(Date.parse(item.createdAt))
@@ -78,6 +84,7 @@ function normalizePost(raw: unknown): VideoPost | null {
     youtubeUrl,
     youtubeId,
     description,
+    ...(steps && steps.length > 0 ? { steps } : {}),
     pinned,
     createdAt,
     updatedAt,

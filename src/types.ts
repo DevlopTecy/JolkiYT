@@ -20,6 +20,7 @@ export interface VideoPost {
   youtubeUrl: string;
   youtubeId: string;
   description: string;
+  steps?: string[];
   pinned: boolean;
   createdAt: string;
   updatedAt?: string;

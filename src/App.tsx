@@ -212,13 +212,13 @@ export function App() {
               <section className="library-section" aria-labelledby="library-heading">
                 <div className="library-header">
                   <h2 id="library-heading" className="section-title">
-                    {isSearching ? 'Search results' : 'All videos'}
+                    {isSearching ? 'Results' : 'More videos'}
                   </h2>
-                  <span className="section-count tabular">
-                    {isSearching
-                      ? `${libraryPosts.length} match${libraryPosts.length === 1 ? '' : 'es'}`
-                      : `${libraryPosts.length} more`}
-                  </span>
+                  {isSearching && (
+                    <span className="section-count tabular">
+                      {libraryPosts.length} match{libraryPosts.length === 1 ? '' : 'es'}
+                    </span>
+                  )}
                 </div>
 
                 {libraryPosts.length === 0 ? (
