@@ -71,21 +71,23 @@ export function PostCard({ post, index, onOpenDetail }: PostCardProps) {
 
         {post.description && <p className="card-desc">{post.description}</p>}
 
-        <div className="card-footer">
-          <span className="card-meta tabular">
-            {post.files.length} file{post.files.length === 1 ? '' : 's'}
-          </span>
+        {post.files.length > 0 && (
+          <div className="card-footer">
+            <span className="card-meta tabular">
+              {post.files.length} file{post.files.length === 1 ? '' : 's'}
+            </span>
 
-          <button
-            type="button"
-            className="card-downloads-row"
-            onClick={() => onOpenDetail(post.id, true)}
-          >
-            <FolderDown size={14} aria-hidden="true" />
-            <span>Downloads</span>
-            <ArrowUpRight size={14} className="card-downloads-arrow" aria-hidden="true" />
-          </button>
-        </div>
+            <button
+              type="button"
+              className="card-downloads-row"
+              onClick={() => onOpenDetail(post.id, true)}
+            >
+              <FolderDown size={14} aria-hidden="true" />
+              <span>Downloads</span>
+              <ArrowUpRight size={14} className="card-downloads-arrow" aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
     </article>
   );
