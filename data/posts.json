@@ -1,94 +1,97 @@
 {
-    "version":  1,
-    "updatedAt":  "2026-12-31T16:23:04.143Z",
-    "posts":  [
-                  {
-                      "id":  "here-is-full-tutorial-on-building-3d-animation-using-blood-on-free-antigravity",
-                      "title":  "Here is Full Tutorial On Building 3D Animation Using Blood on FREE ANTIGRAVITY.",
-                      "youtubeUrl":  "https://www.youtube.com/watch?v=_nUJj33r0z4",
-                      "youtubeId":  "_nUJj33r0z4",
-                      "description":  "Cinematic 3D animation prompt for Blood \u0026 Bloodshot (LEVEL 0–9 + photo critique \u0026 QA).",
-                      "steps":  [
-
-                                ],
-                      "pinned":  false,
-                      "createdAt":  "2026-12-31T16:23:04.143Z",
-                      "files":  [
-                                    {
-                                        "id":  "blood-3d-prompt-md",
-                                        "name":  "blood-bloodshot-3d-animation-prompt.md",
-                                        "size":  6067,
-                                        "mime":  "text/markdown",
-                                        "source":  "github",
-                                        "path":  "files/here-is-full-tutorial-on-building-3d-animation-using-blood-on-free-antigravity/blood-bloodshot-3d-animation-prompt.md"
-                                    }
-                                ]
-                  },
-                  {
-                      "id":  "i-tried-using-new-blood-language-with-free-antigravity",
-                      "title":  "I Tried Using New Blood Language with FREE ANTIGRAVITY.",
-                      "youtubeUrl":  "https://www.youtube.com/watch?v=OHcRpBxaXPQ",
-                      "youtubeId":  "OHcRpBxaXPQ",
-                      "description":  "Train-Promt prompt pack (9 prompts, LEVEL 1–9).",
-                      "steps":  [
-
-                                ],
-                      "pinned":  false,
-                      "createdAt":  "2026-12-30T10:55:03.388Z",
-                      "files":  [
-                                    {
-                                        "id":  "train-promt-md",
-                                        "name":  "Train-Promt.md",
-                                        "size":  7129,
-                                        "mime":  "text/markdown",
-                                        "source":  "github",
-                                        "path":  "files/i-tried-using-new-blood-language-with-free-antigravity/Train-Promt.md"
-                                    }
-                                ]
-                  },
-                  {
-                      "id":  "how-to-make-3d-build-using-free-antigravity",
-                      "title":  "How to Make 3D Build Using FREE ANTIGRAVITY",
-                      "youtubeUrl":  "https://www.youtube.com/watch?v=Vtdp_jhOzJk",
-                      "youtubeId":  "Vtdp_jhOzJk",
-                      "description":  "LAST STOP HOME — night bus game prompt pack (10 prompts, LEVEL 0–9).",
-                      "steps":  [
-
-                                ],
-                      "pinned":  false,
-                      "createdAt":  "2026-12-29T14:12:46.611Z",
-                      "files":  [
-                                    {
-                                        "id":  "last-stop-home-prompts-md",
-                                        "name":  "last-stop-home-10-prompts.md",
-                                        "size":  7137,
-                                        "mime":  "text/markdown",
-                                        "source":  "github",
-                                        "path":  "files/how-to-make-3d-build-using-free-antigravity/last-stop-home-10-prompts.md"
-                                    }
-                                ]
-                  },
-                  {
-                      "id":  "how-to-build-games-using-free-antigravity",
-                      "title":  "How to Build Games Using FREE ANTIGRAVITY",
-                      "youtubeUrl":  "https://www.youtube.com/watch?v=hHhVxCBFOHk",
-                      "youtubeId":  "hHhVxCBFOHk",
-                      "description":  "Realistic Game Builder skill (SKILL.md) featured in the video.",
-                      "steps":  [
-
-                                ],
-                      "pinned":  false,
-                      "createdAt":  "2026-12-29T13:53:30.330Z",
-                      "files":  [
-                                    {
-                                        "id":  "rgb-skill-md",
-                                        "name":  "realistic-game-builder-SKILL.md",
-                                        "size":  12317,
-                                        "mime":  "text/markdown",
-                                        "source":  "github",
-                                        "path":  "files/how-to-build-games-using-free-antigravity/SKILL.md"
-                                    }
-                                ]
-                  }
-              ]
+  "version": 1,
+  "updatedAt": "2027-01-01T13:26:00.989Z",
+  "posts": [
+    {
+      "id": "i-tried-using-blender-and-bloodshot-with-chatgpt",
+      "title": "I Tried Using Blender and Bloodshot with ChatGPT for the First Time and This Is My Honest Opinion",
+      "youtubeUrl": "https://www.youtube.com/watch?v=2U7KRIpdPIo",
+      "youtubeId": "2U7KRIpdPIo",
+      "description": "",
+      "steps": [],
+      "pinned": false,
+      "createdAt": "2027-01-01T13:26:00.989Z",
+      "files": []
+    },
+    {
+      "id": "here-is-full-tutorial-on-building-3d-animation-using-blood-on-free-antigravity",
+      "title": "Here is Full Tutorial On Building 3D Animation Using Blood on FREE ANTIGRAVITY.",
+      "youtubeUrl": "https://www.youtube.com/watch?v=_nUJj33r0z4",
+      "youtubeId": "_nUJj33r0z4",
+      "description": "Cinematic 3D animation prompt for Blood & Bloodshot (LEVEL 0–9 + photo critique & QA).",
+      "steps": [],
+      "pinned": false,
+      "createdAt": "2026-12-31T16:23:04.143Z",
+      "files": [
+        {
+          "id": "blood-3d-prompt-md",
+          "name": "blood-bloodshot-3d-animation-prompt.md",
+          "size": 6067,
+          "mime": "text/markdown",
+          "source": "github",
+          "path": "files/here-is-full-tutorial-on-building-3d-animation-using-blood-on-free-antigravity/blood-bloodshot-3d-animation-prompt.md"
+        }
+      ]
+    },
+    {
+      "id": "i-tried-using-new-blood-language-with-free-antigravity",
+      "title": "I Tried Using New Blood Language with FREE ANTIGRAVITY.",
+      "youtubeUrl": "https://www.youtube.com/watch?v=OHcRpBxaXPQ",
+      "youtubeId": "OHcRpBxaXPQ",
+      "description": "Train-Promt prompt pack (9 prompts, LEVEL 1–9).",
+      "steps": [],
+      "pinned": false,
+      "createdAt": "2026-12-30T10:55:03.388Z",
+      "files": [
+        {
+          "id": "train-promt-md",
+          "name": "Train-Promt.md",
+          "size": 7129,
+          "mime": "text/markdown",
+          "source": "github",
+          "path": "files/i-tried-using-new-blood-language-with-free-antigravity/Train-Promt.md"
+        }
+      ]
+    },
+    {
+      "id": "how-to-make-3d-build-using-free-antigravity",
+      "title": "How to Make 3D Build Using FREE ANTIGRAVITY",
+      "youtubeUrl": "https://www.youtube.com/watch?v=Vtdp_jhOzJk",
+      "youtubeId": "Vtdp_jhOzJk",
+      "description": "LAST STOP HOME — night bus game prompt pack (10 prompts, LEVEL 0–9).",
+      "steps": [],
+      "pinned": false,
+      "createdAt": "2026-12-29T14:12:46.611Z",
+      "files": [
+        {
+          "id": "last-stop-home-prompts-md",
+          "name": "last-stop-home-10-prompts.md",
+          "size": 7137,
+          "mime": "text/markdown",
+          "source": "github",
+          "path": "files/how-to-make-3d-build-using-free-antigravity/last-stop-home-10-prompts.md"
+        }
+      ]
+    },
+    {
+      "id": "how-to-build-games-using-free-antigravity",
+      "title": "How to Build Games Using FREE ANTIGRAVITY",
+      "youtubeUrl": "https://www.youtube.com/watch?v=hHhVxCBFOHk",
+      "youtubeId": "hHhVxCBFOHk",
+      "description": "Realistic Game Builder skill (SKILL.md) featured in the video.",
+      "steps": [],
+      "pinned": false,
+      "createdAt": "2026-12-29T13:53:30.330Z",
+      "files": [
+        {
+          "id": "rgb-skill-md",
+          "name": "realistic-game-builder-SKILL.md",
+          "size": 12317,
+          "mime": "text/markdown",
+          "source": "github",
+          "path": "files/how-to-build-games-using-free-antigravity/SKILL.md"
+        }
+      ]
+    }
+  ]
 }
