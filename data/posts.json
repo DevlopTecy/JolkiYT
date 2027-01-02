@@ -1,7 +1,27 @@
 {
   "version": 1,
-  "updatedAt": "2027-01-01T13:26:00.989Z",
+  "updatedAt": "2027-01-02T05:30:18.158Z",
   "posts": [
+    {
+      "id": "using-free-antigravity-blender-to-make-realistic-city-under-30-mins",
+      "title": "Using FREE ANTIGRAVITY + Blender to make Realistic City Under 30 mins",
+      "youtubeUrl": "https://www.youtube.com/watch?v=7owcxmxm2qA",
+      "youtubeId": "7owcxmxm2qA",
+      "description": "West Shinjuku, Tokyo real-world 3D city prompt and used skills (Blender 5.3.1 + BlenderGIS + Buildify 1.0).",
+      "steps": [],
+      "pinned": false,
+      "createdAt": "2027-01-02T05:30:18.158Z",
+      "files": [
+        {
+          "id": "tokyo-city-prompt-skills-md",
+          "name": "TOKYO_CITY_PROMPT_AND_SKILLS.md",
+          "size": 11468,
+          "mime": "text/markdown",
+          "source": "github",
+          "path": "files/using-free-antigravity-blender-to-make-realistic-city-under-30-mins/TOKYO_CITY_PROMPT_AND_SKILLS.md"
+        }
+      ]
+    },
     {
       "id": "i-tried-using-blender-and-bloodshot-with-chatgpt",
       "title": "I Tried Using Blender and Bloodshot with ChatGPT for the First Time and This Is My Honest Opinion",
